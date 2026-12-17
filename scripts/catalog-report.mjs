@@ -5,7 +5,7 @@ async function get(url){
    const r=await fetch(url,{signal:AbortSignal.timeout(16000),headers:{'user-agent':'PyteCatalog/1.0 (+https://github.com/mariaeduardapernambuco/pyte)'}})
    if(!r.ok)throw Error('HTTP '+r.status)
    return await r.json()
- }catch(e){console.log('Fonte indisponível',url,e.message);return null}
+ }catch(e){console.log('Fonte indisponível',url,e.cause?.code||e.message);return null}
 }
 const report=(type,fields)=>console.log('Item',type,JSON.stringify(fields).replace(/[\u2028\u2029]/g,' '))
 async function jikan(){
@@ -38,4 +38,30 @@ async function films(){
  const ids=new Set([27205,157336,155,13,550,603,278,238,680,597,19995,299536,299534,324857,569094,346698,872585,438631,10681,862,12,508442,150540,354912,2062,14160,585,9806,10191,10193,8587,120,121,122,671,672,673,674,675,767,12444,12445,105,11,1891,1892,49521,634649,808,809,10138,118340,24428,1726,22,329,98,244786,313369,314365,372058,10515,4935,8392,128,12429,37797,471707,13398,598,666,1895,10315,143,100,664,424,475557,398978,68718,16869,77,272,49026,194,103,807,637,1124,11423,11324,152601,38,106646,264660,335984,78,76341,329865,286217,764,1091,38,361743,420818,337404,447332,419430,458723,381288,493922,530385,694,348,539,539885,185,129,122906,372754,86270,45269,20453,11362,993,274,62,18,4922,4348,283366,337339,118,4951,324786,607,18785,10719,11216,8966,76,10625,360814,517814,466272,334541,391713,12405,332562,316029,376867,194662,228150,11770,210577,64682,20352,6075])
  for(const x of rows||[])if(ids.has(x.id))report('movie',[x.id,x.title,x.release_date,x.poster,x.genres])
 }
-await Promise.all([jikan(),shows(),films()])
+async function reading(){
+ for(const format of ['manhwa','novel','manga']){
+  const base='https://kitsu.app/api/edge/manga?filter[subtype]='+format+'&sort=-userCount&page[limit]=20'
+  const res=await get(base)
+  if(res?.data?.length)for(const {id,attributes:d} of res.data){
+   if(d.nsfw||d.ageRating==='R18'||!d.posterImage||d.subtype!==format)continue
+   report('kitsu',[format,id,d.titles?.en||d.canonicalTitle,d.canonicalTitle,d.startDate,d.posterImage.medium,d.chapterCount])
+  }
+  await pause(1200)
+ }
+}
+async function comics(){
+ for(const lang of ['kr','ja']){
+  const res=await get('https://api.mangadex.org/manga?originalLanguage[]='+lang+'&contentRating[]=safe&includes[]=cover_art&includes[]=author&order[followedCount]=desc&limit=60')
+  if(!res?.data)continue
+  for(const {id,attributes:d,relationships:rels} of res.data){
+   const title=d.title.en||Object.values(d.title)[0]
+   const cover=rels.find(x=>x.type==='cover_art')?.attributes?.fileName
+   if(!cover||d.contentRating!=='safe')continue
+   report('manga',[lang,id,title,d.altTitles.find(x=>x['pt-br'])?.['pt-br'],d.year,rels.filter(x=>x.type==='author').map(x=>x.attributes?.name),d.tags.filter(x=>x.attributes.group==='genre').map(x=>x.attributes.name.en),cover,d.links?.mal,d.links?.al])
+  }
+  await pause(1500)
+ }
+}
+const only=process.argv[2]
+if(only==='full')await Promise.all([shows(),films()])
+await Promise.all([reading(),jikan(),comics()])
