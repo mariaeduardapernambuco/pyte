@@ -4,11 +4,12 @@
   "version": "2.0.0",
   "type": "module",
   "engines": {
-    "node": ">=24.14.0"
+    "node": "24.x"
   },
   "scripts": {
     "start": "node server.mjs",
     "test": "node --check public/app.js && node --check public/film.js && node --test",
-    "db:init": "node server.mjs --init"
+    "db:init": "node server.mjs --init",
+    "build": "node scripts/build-static.mjs"
   }
 }

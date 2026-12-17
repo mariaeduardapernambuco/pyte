@@ -14,7 +14,7 @@ export function tally(profiles,id,own){
   for(const n of votes)counts[n-1]++
   return {counts,total:votes.length,mean:votes.length?votes.reduce((a,b)=>a+b,0)/(2*votes.length):null,reviews}
 }
-export function movieScreen({root,m,entry,viewer,edit,share,tip,api,poster,esc,icon}){
+export function movieScreen({root,m,entry,viewer,local,edit,share,tip,api,poster,esc,icon}){
   if(!m||m.type!=='movie'){
     root.innerHTML='<div class="quiet">Filme indisponível. <button data-page="explore">Explorar</button></div>'
     return
@@ -27,7 +27,7 @@ export function movieScreen({root,m,entry,viewer,edit,share,tip,api,poster,esc,i
       <small>${['Filme',m.year,m.total?Math.floor(m.total/60)+'h '+m.total%60+'min':''].filter(Boolean).map(esc).join(' · ')}</small>
       <h1>${esc(m.title)}</h1><p>${m.creator?'Direção de '+esc(m.creator):''}</p><small>${(m.genres||[]).map(esc).join(' · ')}</small>
       <div class="buttons"><button class="primary" id="logFilm">${icon(entry?'check':'plus',18)}${entry?'Editar registro':'Registrar filme'}</button>
-      ${viewer?'<button class="secondary" id="tipFilm">Indicar</button>':''}<button class="secondary" id="sendFilm">${icon('share',17)} Compartilhar</button></div>
+      ${viewer&&!local?'<button class="secondary" id="tipFilm">Indicar</button>':''}<button class="secondary" id="sendFilm">${icon('share',17)} Compartilhar</button></div>
       ${entry?.rating?'<b>Sua nota ★ '+number(entry.rating/2)+' / 5</b>':''}</div>
     </section>
     <div class="filmBody"><div><section class="filmSummary"><h2>Sinopse</h2><p></p><small></small></section>
@@ -39,7 +39,7 @@ export function movieScreen({root,m,entry,viewer,edit,share,tip,api,poster,esc,i
   const img=q('.cinePoster img')
   if(img){img.loading='eager';img.fetchPriority='high'}
   q('#logFilm').onclick=e=>edit(m,e.currentTarget)
-  if(viewer)q('#tipFilm').onclick=()=>tip(m)
+  if(viewer&&!local)q('#tipFilm').onclick=()=>tip(m)
   q('#sendFilm').onclick=()=>share(m,entry?.rating||0,img?.src||'')
   function populate(d={}){
     q('.filmSummary p').textContent=d.summary||m.about||'Sinopse ainda indisponível.'
@@ -65,6 +65,10 @@ export function movieScreen({root,m,entry,viewer,edit,share,tip,api,poster,esc,i
   }
   populate(m.film)
   if(m.film)api('movie/'+encodeURIComponent(m.id)).then(d=>{if(node.isConnected)populate(d)}).catch(()=>{})
+  if(local){
+    q('.filmChart').innerHTML='<h2>Notas no Pyte</h2><small>O gráfico de outras pessoas fica disponível com a comunidade online.</small>'
+    return
+  }
   api('community').then(profiles=>{
     if(!node.isConnected)return
     const {counts,mean,total,reviews}=tally(profiles,m.id,viewer?.profile?.handle)

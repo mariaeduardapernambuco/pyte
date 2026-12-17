@@ -1,6 +1,10 @@
 # Segurança e privacidade
 
-## Controles implementados
+## Edição para navegador na Vercel
+
+O cadastro desta edição é local. Antes de salvar os dados da conta no IndexedDB, o Pyte cifra os registros com AES-GCM. A derivação usa PBKDF2 com SHA-256, sal aleatório e 600 mil iterações. A chave fica na memória da aba. Use uma senha exclusiva e encerre a sessão em computadores compartilhados. Quem tiver acesso ao dispositivo pode apagar os dados locais. Códigos maliciosos no próprio domínio ou no navegador podem ler dados de uma sessão aberta. Não existe recuperação remota de senha ou backup automático desta edição.
+
+## Controles implementados no servidor
 
 - A API exige sessão para alterações de dados pessoais. Cadastro, entrada e saída também verificam a origem, o tipo JSON e o cabeçalho da aplicação. Sessões aleatórias expiram em 12 horas. O banco guarda o resumo do token. O cookie usa HttpOnly, SameSite=Lax e, sob HTTPS, Secure e o prefixo __Host-. Alterar credenciais revoga as sessões anteriores.
 - Senhas usam scrypt com sal aleatório, N de 131072, r de 8 e p de 1. Há limites de requisições e de derivações simultâneas. O corpo JSON é limitado a 128 KiB e o estado da conta a 5 MB.

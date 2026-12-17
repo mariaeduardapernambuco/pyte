@@ -4,7 +4,15 @@ Estante cultural em português com cadastro, perfis, listas, resenhas, amizades,
 
 **O ZIP contém o esquema e as 39 obras do catálogo inicial.** O arquivo de banco em uso fica no servidor. A prévia HTML guardava registros no navegador. Não há migração automática da prévia, contas de demonstração ou cópia de uma base hospedada.
 
-## Como executar
+## Site na Vercel
+
+[Abra o Pyte](https://pyte.vercel.app/). A publicação dessa versão é estática e funciona sem instalar nada no computador. O catálogo inicial fica embutido na página. A versão local permite criar uma conta, registrar obras, editar listas e consultar o perfil neste navegador. A senha abre a estante de novo depois de atualizar ou fechar a página.
+
+**A estante desta versão pertence ao navegador e ao endereço do site.** Ela não sincroniza entre dispositivos. Apagar os dados do site, usar uma janela privada ou perder a senha pode causar perda de acesso. A comunidade, os perfis de outras pessoas e a atualização de dados de filmes pela API ficam na edição com servidor.
+
+O comando `npm run build` cria a saída estática em `.vercel/output` com uma lista explícita de arquivos públicos, sem carregar o banco do servidor. Para usar as contas online com vários dispositivos, hospede a edição Node com disco persistente conforme indicado abaixo.
+
+## Como executar a edição com servidor
 
 Use uma versão corrigida do Node.js 24 LTS a partir da 24.14. O projeto usa somente módulos nativos e dispensa instalação de pacotes. Extraia o ZIP em uma pasta na qual você possa gravar. Abra um terminal nessa pasta e execute
 

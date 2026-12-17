@@ -1607,3 +1607,7 @@ html{scroll-behavior:auto}
 .cineTitle .buttons button{font-size:.9rem;padding:0 12px;min-width:fit-content}
 .filmBars small{font-size:.78rem}
 }
+
+.localNotice {display:block;text-align:center;color:inherit;font-size:.88rem;margin:0 0 .75rem}
+.friendTools[hidden],html[data-offline] [data-page="community"]{display:none!important}
+html[data-offline] .entryForm .localInfo {display:block;line-height:1.4}
