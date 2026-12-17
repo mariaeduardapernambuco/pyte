@@ -50,7 +50,7 @@ async function reading(){
  }
 }
 async function comics(){
- for(const lang of ['kr','ja']){
+ for(const lang of ['ko','ja']){
   const res=await get('https://api.mangadex.org/manga?originalLanguage[]='+lang+'&contentRating[]=safe&includes[]=cover_art&includes[]=author&order[followedCount]=desc&limit=60')
   if(!res?.data)continue
   for(const {id,attributes:d,relationships:rels} of res.data){
@@ -64,4 +64,30 @@ async function comics(){
 }
 const only=process.argv[2]
 if(only==='full')await Promise.all([shows(),films()])
-await Promise.all([reading(),jikan(),comics()])
+async function editions(){
+ for(const type of ['manhwa','novel','manga']){
+  for(let page=0;page<5;page++){
+   let url='https://kitsu.app/api/edge/manga?filter[subtype]='+type+'&sort=-userCount&page[limit]=20&page[offset]='+page*20+'&include=genres,mappings,mangaStaff.person'
+   let doc=await get(url)
+   if(!doc?.data?.length)break
+   let link=r=>doc.included?.find(x=>x.id===r?.id&&x.type===r?.type)
+   for(const {id,attributes:d,relationships:rels} of doc.data){
+    if(d.nsfw||d.ageRating==='R18'||!d.posterImage||d.subtype!==type)continue
+    const related=name=>(rels[name]?.data||[]).map(link).filter(Boolean)
+    const genres=related('genres').map(x=>x.attributes.name)
+    const authors=related('mangaStaff').map(x=>link(x.relationships.person?.data)?.attributes?.name)
+    const mal=related('mappings').find(x=>x.attributes.externalSite==='myanimelist/manga')?.attributes?.externalId
+    report('edition',[type,id,d.titles?.en||d.canonicalTitle,d.canonicalTitle,d.startDate,d.posterImage.medium,d.chapterCount,authors,genres,mal])
+   }
+   await pause(1100)
+  }
+ }
+}
+async function images(){
+ for(const url of ['https://m.media-amazon.com/images/P/6555320354.01._SX400_.jpg','https://covers.openlibrary.org/b/isbn/9786555320350-M.jpg?default=false','https://images-na.ssl-images-amazon.com/images/P/6555320354.01.L.jpg','https://m.media-amazon.com/images/P/8595084742.01._SX400_.jpg','https://cdn.jsdelivr.net/gh/MrrLexy/boardgame-assets@main/covers/13.png','https://media.kitsu.app/manga/poster_images/54114/medium.jpg']){
+  try{const r=await fetch(url,{signal:AbortSignal.timeout(8000)});console.log('Capa',url,r.status,(await r.arrayBuffer()).byteLength)}catch{console.log('Sem imagem',url)}
+ }
+}
+await Promise.all([editions(),comics(),images()])
+if(only==='jikan')await jikan()
+if(only==='basic')await reading()
