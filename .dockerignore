@@ -1,0 +1,12 @@
+**
+!public/
+!public/**
+!db/
+!db/schema.sql
+!db/catalog.sql
+!package.json
+!server.mjs
+!domain.mjs
+!security.mjs
+!social.mjs
+!film.mjs
