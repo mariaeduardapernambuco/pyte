@@ -55,7 +55,7 @@ export function social({one,all,run,catalog},uid) {
     const accepted=new Set(uid?friends().filter(r=>r.accepted).map(r=>r.id):[])
     const results=[]
     for(const a of all("SELECT id,state FROM accounts WHERE json_extract(state,'$.profile.visible')=1 OR id IN (SELECT CASE WHEN sender=? THEN recipient ELSE sender END FROM friendships WHERE (sender=? OR recipient=?) AND accepted=1)",uid,uid,uid)){
-      const p=visible(JSON.parse(a.state),accepted.has(a.id))
+      const p=visible(JSON.parse(a.state),a.id===uid||accepted.has(a.id))
       if(!p)continue
       for(const r of p.reviews)Object.assign(r,likes(a.id,r.media.id),{comments:comments(a.id,r.media.id)})
       results.push(p)
@@ -64,7 +64,7 @@ export function social({one,all,run,catalog},uid) {
   }
   function interact(kind,method,d){
     const target=person(d.handle),owner=target?.id,id=text(d.id),key=text(d.key)
-    const review=target&&visible(JSON.parse(target.state),!!relation(owner)?.accepted)?.reviews.find(r=>r.media.id===id)
+    const review=target&&visible(JSON.parse(target.state),owner===uid||!!relation(owner)?.accepted)?.reviews.find(r=>r.media.id===id)
     check(review,'Resenha indisponível.',404)
     const comment=key&&one('SELECT author FROM comments WHERE owner=? AND media=? AND id=?',owner,id,key)
     if(kind==='reaction'){
