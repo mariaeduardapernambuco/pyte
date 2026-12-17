@@ -12,6 +12,29 @@ const wait=async (s,condition=el=>el)=>{
 const press=async s=>(await wait(s)).click()
 const password=crypto.randomUUID(),email='local@example.test'
 try{
+ const search=async (value,mode,id)=>{
+   const input=await wait('.catalogSearch input')
+   input.value=value
+   const filter=await wait('#mode')
+   filter.value=mode
+   filter.dispatchEvent(new Event('change',{bubbles:true}))
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+   await wait('.grid .tile[data-item="'+id+'"]')
+ }
+ await search('Clarice Lispector','author','book:9786555320350')
+ await search('978-85-359-0277-8','code','book:9788535902778')
+ await search('Steam:620','code','game:620')
+ await search('MAL:1535','code','anime:1535')
+ await search('BGG:266192','code','board:266192')
+ await search('Cidade de Deus','title','movie:tmdb598')
+ await press('.grid .tile[data-item="movie:tmdb598"]')
+ await wait('.filmSummary p',p=>p?.textContent.includes('Buscapé'))
+ await press('header [data-page="explore"]')
+ await press('.chips [data-type="book"]')
+ await wait('.grid',el=>el?.children.length===48)
+ await press('button.loadMore')
+ await wait('.grid',el=>el?.children.length===96)
+ await press('.chips [data-type="all"]')
  await press('.tile[data-item="movie:dune2"]')
  await wait('.filmSummary p',p=>p?.textContent.length>10)
  await press('header [data-act="signup"]')
@@ -20,7 +43,7 @@ try{
  form.requestSubmit()
  await wait('.member')
  await press('header [data-page="explore"]')
- await press('.quick[data-item="movie:dune2"]')
+ await press('.quick[data-item="book:9788535902778"]')
  const editor=await wait('#editor')
  editor.elements.status.value='done'
  editor.elements.status.dispatchEvent(new Event('change',{bubbles:true}))
@@ -34,6 +57,6 @@ try{
  login.requestSubmit()
  await wait('.member')
  await press('header [data-page="shelf"]')
- await wait('.tile[data-item="movie:dune2"]')
+ await wait('.tile[data-item="book:9788535902778"]')
  await report('ok')
 }catch(err){await report(err.message)}

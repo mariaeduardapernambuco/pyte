@@ -2,7 +2,7 @@
 
 Estante cultural em português com cadastro, perfis, listas, resenhas, amizades, recomendações e gráficos. Esta edição usa um servidor Node.js e SQLite. A aplicação cria uma base própria no primeiro início.
 
-**O ZIP contém o esquema e as 39 obras do catálogo inicial.** O arquivo de banco em uso fica no servidor. A prévia HTML guardava registros no navegador. Não há migração automática da prévia, contas de demonstração ou cópia de uma base hospedada.
+**O ZIP contém o esquema e as 1.431 obras do catálogo inicial.** O arquivo de banco em uso fica no servidor. A prévia HTML guardava registros no navegador. Não há migração automática da prévia, contas de demonstração ou cópia de uma base hospedada.
 
 ## Site na Vercel
 
@@ -29,14 +29,14 @@ Para validar o código e executar os testes em uma base temporária, use `npm te
 ## O que vem no banco
 
 - [Esquema SQLite](db/schema.sql) com catálogo, contas, sessões, amizades, recomendações, comentários e curtidas. Os registros, listas, preferências e eventos ficam no estado JSON da conta.
-- [Carga inicial](db/catalog.sql) com 39 obras de nove categorias. A inicialização reaplica o catálogo e preserva contas e estantes. Mantenha a ordem das obras ao editar os dados, pois há seleções por posição na interface.
+- [Carga inicial](db/catalog.sql) com 39 obras e [ampliação](db/expanded.json) com 1.392 novas fichas em nove categorias. A inicialização reaplica o catálogo e preserva contas e estantes. Mantenha a ordem das obras ao editar os dados, pois há seleções por posição na interface.
 - Por padrão o banco é criado em `data/pyte.sqlite`. O comando de inicialização também roda a verificação de integridade. Em uso, o SQLite pode gerar arquivos auxiliares WAL e SHM. Faça backups consistentes pela API de backup do SQLite ou após desligar o servidor e verificar o fechamento do banco.
 
 ## Filmes
 
-Clique na capa para abrir a ficha. O botão de adição rápida abre o registro. Os cinco filmes do catálogo trazem sinopses, referências de avaliação e links de consulta para o Brasil. [Exemplo local de Duna](http://127.0.0.1:3000/#filme/movie%3Adune2). O gráfico usa as notas compartilhadas com quem está vendo a página. O servidor só aceita notas de obras concluídas ou abandonadas.
+Clique na capa para abrir a ficha. O botão de adição rápida abre o registro. Os 81 filmes incluem sinopses, códigos e links para consultar a disponibilidade no Brasil. Cinco trazem também notas de referência salvas. [Exemplo local de Duna](http://127.0.0.1:3000/#filme/movie%3Adune2). O gráfico usa as notas compartilhadas com quem está vendo a página. O servidor só aceita notas de obras concluídas ou abandonadas.
 
-O catálogo pesquisável inicial é local. O cadastro manual permite incluir outras obras na estante, sem preencher automaticamente as fontes de filmes desconhecidos. As capas são links externos. Imagens, fontes e atualizações podem depender de internet e da disponibilidade de cada serviço.
+O catálogo é local e a busca consulta título, nome alternativo, autoria e códigos de cada mídia. As grades carregam 48 itens por vez. O cadastro manual permite incluir outras obras na estante, sem preencher automaticamente as fontes de filmes desconhecidos. As capas são links externos. Imagens, fontes e atualizações podem depender de internet e da disponibilidade de cada serviço.
 
 - Com `TMDB_TOKEN` o servidor consulta sinopse, média e opções de exibição no Brasil via [TMDB](https://developer.themoviedb.org/reference/movie-watch-providers) e JustWatch.
 - Com `OMDB_KEY` consulta as notas disponíveis pelo [OMDb](https://www.omdbapi.com/).
@@ -55,3 +55,14 @@ O GitHub distribui o código. Para manter cadastros online, use um serviço que 
 5. Confira cadastro, nova sessão, persistência após reinício e visibilidade entre duas contas antes de convidar pessoas. Consulte [Segurança](SECURITY.md).
 
 Este repositório não provisiona domínio, hospedagem, volume ou chaves de terceiros.
+
+## Origem das fichas
+
+- Filmes com sinopses em português escritas para o Pyte e metadados de TMDB via [Meilisearch](https://github.com/meilisearch/datasets/tree/main/datasets/movies) com [licença MIT](db/MEILI-LICENSE.txt).
+- Séries com nomes, códigos, canais e imagens de [TVmaze](https://www.tvmaze.com/api). A seleção derivada de TVmaze com gêneros traduzidos e metadados complementares está sob [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- Livros e HQs com ISBNs da [amostra Skoob](https://github.com/vitorStein/livros-Skoob), edições de editoras brasileiras e Open Library. O ano de referência pode ser o da edição cadastrada ou da primeira publicação.
+- Animes de MyAnimeList via [base de 2023](https://github.com/Adminmaks/Project-AnimeDATASET), mangás, novels e manhwas de [Kitsu](https://kitsu.app) e [MangaDex](https://mangadex.org/). Temporadas e adaptações em mídias diferentes podem ter registros próprios.
+- Videogames referenciados pelo código Steam e jogos de mesa por BoardGameGeek, com referências de [Game Night Menu](https://github.com/MrrLexy/boardgame-assets).
+- As capas vêm de serviços externos. Obras sem imagem disponível usam a capa tipográfica do Pyte. Totais desconhecidos são registrados como zero. Os dados da edição estática são uma seleção revisada, sem sincronização automática com todos os provedores.
+
+O relatório opcional em `scripts/catalog-report.mjs` ajuda a revisar novas fichas sem publicar automaticamente. Os dados ativos ficam em `db`. Mantenha os IDs estáveis para preservar o vínculo com registros de leitura e exibição.

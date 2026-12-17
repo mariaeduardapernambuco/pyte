@@ -1611,3 +1611,5 @@ html{scroll-behavior:auto}
 .localNotice {display:block;text-align:center;color:inherit;font-size:.88rem;margin:0 0 .75rem}
 .friendTools[hidden],html[data-offline] [data-page="community"]{display:none!important}
 html[data-offline] .entryForm .localInfo {display:block;line-height:1.4}
+
+.loadMore{display:flex;margin:1.5rem auto 2.25rem;justify-content:center;min-height:44px}

@@ -61,7 +61,7 @@ export function movieScreen({root,m,entry,viewer,local,edit,share,tip,api,poster
     if(d.audience!=null)row('Rotten Tomatoes',d.audience+'%',d.rt,'Público · '+d.date)
     if(d.tmScore)row('TMDB',number(d.tmScore)+'/10','https://www.themoviedb.org/movie/'+d.tmdb,'Público')
     if(d.metascore!=null)row('Metacritic',d.metascore+'/100','','OMDb')
-    q('.filmScores').innerHTML=scores.join('')||'<small>Sem notas confirmadas.</small>'
+    q('.filmScores').innerHTML=scores.join('')||[d.imdb?external('https://www.imdb.com/title/'+d.imdb+'/','Ver nota no IMDb'):'',d.tmdb?external('https://www.themoviedb.org/movie/'+d.tmdb,'Ver nota no TMDB'):''].join('')||'<small>Sem notas confirmadas.</small>'
   }
   populate(m.film)
   if(m.film)api('movie/'+encodeURIComponent(m.id)).then(d=>{if(node.isConnected)populate(d)}).catch(()=>{})

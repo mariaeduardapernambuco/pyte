@@ -1,13 +1,14 @@
+import {seedCatalog} from '../db/seed.mjs'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {securityHeaders} from '../security.mjs'
 const read=file=>readFileSync(file,'utf8')
 const db=new DatabaseSync(':memory:')
 db.exec(read('db/schema.sql'))
-db.exec(read('db/catalog.sql'))
+seedCatalog(db)
 const catalog=db.prepare('SELECT body FROM catalog ORDER BY position').all().map(row=>JSON.parse(row.body))
 db.close()
-if(catalog.length<34)throw Error('Catálogo inicial incompleto.')
+if(catalog.length<1400)throw Error('Catálogo inicial incompleto.')
 const hosts=[...new Set(catalog.map(m=>new URL(m.cover).origin))].join(' ')
 const data=JSON.stringify(catalog).replaceAll('<','\\u003c')
 const html=read('public/index.html').replace('<html lang=', '<html data-offline lang=')

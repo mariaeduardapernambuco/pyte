@@ -78,13 +78,20 @@ test('Servidor, SQLite, permissões e sessões', {timeout:60000}, async t=>{
    assert.equal((await fetch(origin+path)).status,404)
  }
  const catalog=await guest('catalog')
- assert.equal(catalog.length,39)
- assert.equal(new Set(catalog.map(m=>m.id)).size,39)
+ assert.ok(catalog.length>=1431)
+ assert.equal(new Set(catalog.map(m=>m.id)).size,catalog.length)
+ assert.equal(new Set(catalog.map(m=>m.type)).size,9)
+ for(const m of catalog){
+   assert.ok(m.cover.startsWith('https://'))
+   assert.equal(validateEntry({media:m,status:'want',date:'2026-12-17'},new Map([[m.id,m]])).media.id,m.id)
+ }
+ assert.ok(catalog.find(m=>m.id==='book:9788535902778').creator.includes('Machado de Assis'))
  const movies=catalog.filter(m=>m.type==='movie')
- assert.equal(movies.length,5)
+ assert.ok(movies.length>=81)
+ assert.equal(movies.filter(m=>m.film.score).length,5)
  for(const m of movies){
    const movie=await guest('movie/'+encodeURIComponent(m.id))
-   assert.ok(movie.summary&&movie.score&&movie.watch)
+   assert.ok(movie.summary&&movie.imdb&&movie.tmdb&&movie.watch)
  }
  const media=movies[0],id=media.id
  const account=handle=>({handle,name:handle,email:handle+'@example.test',password:randomUUID()})

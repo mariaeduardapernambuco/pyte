@@ -29,7 +29,7 @@ export function limiter(){
 }
 export function securityHeaders(origin,hosts){
   return {
-    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: "+hosts+"; connect-src 'self' https://api.jikan.moe https://api.tvmaze.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
+    'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://covers.openlibrary.org https://m.media-amazon.com "+hosts+"; connect-src 'self' https://api.jikan.moe https://api.tvmaze.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
     'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY',
     'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
     'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Resource-Policy':'same-origin',

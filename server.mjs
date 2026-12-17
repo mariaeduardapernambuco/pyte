@@ -1,3 +1,4 @@
+import {seedCatalog} from './db/seed.mjs'
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync,mkdirSync} from 'node:fs'
@@ -20,7 +21,7 @@ const file=name=>readFileSync(new URL(name,import.meta.url),'utf8')
 mkdirSync(dir,{recursive:true,mode:0o700})
 const db=new DatabaseSync(join(dir,'pyte.sqlite'))
 db.exec(file('./db/schema.sql'))
-db.exec(file('./db/catalog.sql'))
+seedCatalog(db)
 const one=(sql,...args)=>db.prepare(sql).get(...args)
 const all=(sql,...args)=>db.prepare(sql).all(...args)
 const run=(sql,...args)=>db.prepare(sql).run(...args)

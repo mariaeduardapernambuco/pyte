@@ -10,3 +10,5 @@
 !security.mjs
 !social.mjs
 !film.mjs
+!db/expanded.json
+!db/seed.mjs
