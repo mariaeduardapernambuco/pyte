@@ -16,6 +16,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/browser-check.mjs
+      - run: node catalog/index.mjs
+      - run: node scripts/check-sources.mjs
 
   site:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
