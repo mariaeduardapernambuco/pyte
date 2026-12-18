@@ -16,13 +16,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: node scripts/browser-check.mjs
-      - run: node catalog/index.mjs
-      - run: node scripts/check-sources.mjs
+      - run: node scripts/check-index.mjs
 
   site:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

@@ -7,6 +7,18 @@ import {createGunzip} from 'node:zlib'
 const out=process.argv[2]||'.catalog'
 mkdirSync(out,{recursive:true})
 const stats={date:new Date().toISOString().slice(0,10)}
+async function metadata(){
+ const r=await resource('https://raw.githubusercontent.com/meilisearch/datasets/main/datasets/movies/movies.json')
+ const rows=await r.json()
+ const out={}
+ for(const m of rows){
+  if(!Number.isSafeInteger(m.id)||!/^https:\/\/image\.tmdb\.org\/t\/p\/w\d+\/[\w.-]+$/.test(m.poster))continue
+  out[m.id]=[clean(m.title),m.release_date?String(new Date(m.release_date*1000).getUTCFullYear()):'',m.poster,clean(m.overview)]
+ }
+ writeFileSync(outDir+'/details.gz',gzipSync(JSON.stringify(out),{level:4}))
+ console.log('Index posters',Object.keys(out).length)
+}
+const outDir=out
 const clean=x=>String(x||'').replace(/[\x00-\x1F\x7F]+/g,' ').replace(/\s+/g,' ').trim().slice(0,225)
 const ignored=/\b(hentai|porn(?:o|hub)?|nsfw|xxx|sex(?:ual)?|erotic|adult only|playtest|dedicated server|soundtrack|server tool|test server|beta test)\b/i
 const save=(type,rows)=>{
@@ -21,7 +33,7 @@ async function resource(url){
  return r
 }
 async function movies(){
- for(let offset=1;offset<=3;offset++){
+ for(let offset=1;offset<=2;offset++){
   try{
    const [year,month,day]=new Date(Date.now()-offset*86400000).toISOString().slice(0,10).split('-')
    const date=month+'_'+day+'_'+year
@@ -32,7 +44,7 @@ async function movies(){
    for await(const line of lines){
     if(!line.trim())continue
     const m=JSON.parse(line)
-    if(!count&&m.id===1)console.log('Index movie fields',Object.keys(m))
+    
     if(m.adult||m.video||!Number.isSafeInteger(m.id))continue
     const title=clean(m.original_title||m.title)
     if(!title||ignored.test(title))continue
@@ -86,7 +98,7 @@ async function books(){
  }
  save('book',rows)
 }
-await Promise.all([movies,games,books].map(async run=>{
+await Promise.all([movies,games,books,metadata].map(async run=>{
  try{await run()}catch(e){console.log('Index unavailable',run.name,e.cause?.code||e.message)}
 }))
 writeFileSync(out+'/stats.json',JSON.stringify(stats))

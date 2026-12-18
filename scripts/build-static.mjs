@@ -1,4 +1,5 @@
 import {seedCatalog} from '../db/seed.mjs'
+import {execFileSync} from 'node:child_process'
 import {mkdirSync,writeFileSync,readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {securityHeaders} from '../security.mjs'
@@ -22,6 +23,12 @@ for(const file of ['app.css','app.js','film.js','theme.js'])put(file,read('publi
 put('domain.js',read('domain.mjs').replace("import {randomUUID} from 'node:crypto'",'const randomUUID=()=>crypto.randomUUID()'))
 put('local.js',read('browser/local.js'))
 put('catalog.json',data)
+const fn=out+'/functions/api/search.func'
+mkdirSync(fn,{recursive:true})
+execFileSync(process.execPath,['catalog/index.mjs',fn],{stdio:'inherit',timeout:155000})
+for(const file of ['search.mjs','normalize.mjs'])writeFileSync(fn+'/'+file,read('catalog/'+file))
+writeFileSync(fn+'/selection.json',JSON.stringify(catalog))
+writeFileSync(fn+'/.vc-config.json',JSON.stringify({runtime:'nodejs24.x',handler:'search.mjs',launcherType:'Nodejs',maxDuration:15}))
 const headers=securityHeaders('https://pyte.vercel.app',hosts)
 delete headers['Strict-Transport-Security']
 headers['Cache-Control']='public, max-age=0, must-revalidate'
