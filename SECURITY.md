@@ -28,3 +28,10 @@ Em caso de incidente use um canal privado com a responsável pelo projeto. Relat
 
 - [OWASP sobre armazenamento de senhas](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 - [OWASP sobre sessões](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
+
+
+## Busca na Vercel
+
+A página consulta `/api/search` por GET sem anexar credenciais ou o perfil. O termo pode aparecer em registros técnicos da hospedagem. Consultas por livros, autoria, ISBN, obras sem correspondência ou buscas adicionais podem enviar o termo à Open Library. As páginas carregam capas diretamente de seus provedores. A estante da versão Vercel permanece no navegador.
+
+As fontes são fixas. A função limita o tamanho das consultas, valida filtros, retorna até 24 fichas por página e guarda temporariamente respostas da Open Library em memória. O intervalo entre chamadas é por instância e não garante um limite global. Monitore tráfego e cotas antes de ampliar o uso.

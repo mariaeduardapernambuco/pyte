@@ -22,6 +22,14 @@ const outDir=out
 const clean=x=>String(x||'').replace(/[\x00-\x1F\x7F]+/g,' ').replace(/\s+/g,' ').trim().slice(0,225)
 const ignored=/\b(hentai|porn(?:o|hub)?|nsfw|xxx|sex(?:ual)?|erotic|adult only|playtest|dedicated server|soundtrack|server tool|test server|beta test)\b/i
 const save=(type,rows)=>{
+ // Byte offsets allow direct access to any page without scanning preceding records.
+ const offsets=Buffer.alloc(4*Math.ceil(rows.length/24))
+ let offset=0
+ for(let i=0;i<rows.length;i++){
+   if(i%24===0)offsets.writeUInt32LE(offset,i/24*4)
+   offset+=Buffer.byteLength(rows[i])+1
+ }
+ writeFileSync(out+'/'+type+'.offsets',offsets)
  const zip=gzipSync(rows.join('\n')+'\n',{level:4})
  writeFileSync(out+'/'+type+'.gz',zip)
  stats[type]=rows.length

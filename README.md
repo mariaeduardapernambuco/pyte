@@ -6,11 +6,19 @@ Estante cultural em português com cadastro, perfis, listas, resenhas, amizades,
 
 ## Site na Vercel
 
-[Abra o Pyte](https://pyte.vercel.app/). A publicação dessa versão é estática e funciona sem instalar nada no computador. O catálogo inicial fica embutido na página. A versão local permite criar uma conta, registrar obras, editar listas e consultar o perfil neste navegador. A senha abre a estante de novo depois de atualizar ou fechar a página.
+[Abra o Pyte](https://pyte.vercel.app/). A página abre com uma seleção pequena e usa uma função de busca na Vercel. Não exige instalação no computador. A versão local permite criar uma conta, registrar obras, editar listas e consultar o perfil neste navegador. A senha abre a estante de novo depois de atualizar ou fechar a página.
 
 **A estante desta versão pertence ao navegador e ao endereço do site.** Ela não sincroniza entre dispositivos. Apagar os dados do site, usar uma janela privada ou perder a senha pode causar perda de acesso. A comunidade, os perfis de outras pessoas e a atualização de dados de filmes pela API ficam na edição com servidor.
 
-O comando `npm run build` cria a saída estática em `.vercel/output` com uma lista explícita de arquivos públicos, sem carregar o banco do servidor. Para usar as contas online com vários dispositivos, hospede a edição Node com disco persistente conforme indicado abaixo.
+O comando `npm run build` cria a página e a função de busca em `.vercel/output` com uma lista explícita de arquivos públicos, sem carregar o banco do servidor. Para usar as contas online com vários dispositivos, hospede a edição Node com disco persistente conforme indicado abaixo.
+
+## Busca ampliada na Vercel
+
+Selecione Filmes, Videogames ou Livros e use **Explorar** acima das capas para percorrer páginas de 24 fichas. Na busca, digite três caracteres ou pressione Enter para títulos curtos. Experimente `TMDB:872585`, `Steam:440`, `PG:1342` ou um ISBN. A busca por autor depende de créditos disponíveis. Muitos filmes estão no idioma original e alguns registros têm apenas título e código.
+
+A cada publicação, [o gerador](catalog/index.mjs) processa as [exportações do TMDB](https://developer.themoviedb.org/docs/daily-id-exports), o [índice de jogos Steam de Austrum-lab](https://github.com/Austrum-lab/steam-appdb) e o [catálogo do Projeto Gutenberg](https://www.gutenberg.org/ebooks/offline_catalogs.html). Dados complementares de filmes vêm de [Meilisearch](https://github.com/meilisearch/datasets). As contagens por fonte ficam em [estatísticas do índice](https://pyte.vercel.app/api/search?stats=1) e podem incluir versões ou duplicatas. Elas excluem a [Open Library](https://openlibrary.org/dev/docs/api/search), consultada sob demanda. A indisponibilidade de uma origem durante a geração pode reduzir a cobertura.
+
+Os índices ficam na função de busca. O navegador mantém uma memória temporária de dez respostas. Para validar a geração com Node 24, execute `npm run build` e `node scripts/check-index.mjs`. A edição SQLite abaixo usa sua própria seleção do banco.
 
 ## Como executar a edição com servidor
 
@@ -34,9 +42,9 @@ Para validar o código e executar os testes em uma base temporária, use `npm te
 
 ## Filmes
 
-Clique na capa para abrir a ficha. O botão de adição rápida abre o registro. Os 81 filmes incluem sinopses, códigos e links para consultar a disponibilidade no Brasil. Cinco trazem também notas de referência salvas. [Exemplo local de Duna](http://127.0.0.1:3000/#filme/movie%3Adune2). O gráfico usa as notas compartilhadas com quem está vendo a página. O servidor só aceita notas de obras concluídas ou abandonadas.
+Clique na capa para abrir a ficha. O botão de adição rápida abre o registro. Os 81 filmes da seleção inicial incluem sinopses, códigos e links para consultar a disponibilidade no Brasil. Cinco trazem também notas de referência salvas. [Exemplo local de Duna](http://127.0.0.1:3000/#filme/movie%3Adune2). O gráfico usa as notas compartilhadas com quem está vendo a página. O servidor só aceita notas de obras concluídas ou abandonadas.
 
-O catálogo é local e a busca consulta título, nome alternativo, autoria e códigos de cada mídia. As grades carregam 48 itens por vez. O cadastro manual permite incluir outras obras na estante, sem preencher automaticamente as fontes de filmes desconhecidos. As capas são links externos. Imagens, fontes e atualizações podem depender de internet e da disponibilidade de cada serviço.
+Na edição SQLite o catálogo é local e a busca consulta título, nome alternativo, autoria e códigos de cada mídia. As grades carregam 48 itens por vez. O cadastro manual permite incluir outras obras na estante, sem preencher automaticamente as fontes de filmes desconhecidos. As capas são links externos. Imagens, fontes e atualizações podem depender de internet e da disponibilidade de cada serviço.
 
 - Com `TMDB_TOKEN` o servidor consulta sinopse, média e opções de exibição no Brasil via [TMDB](https://developer.themoviedb.org/reference/movie-watch-providers) e JustWatch.
 - Com `OMDB_KEY` consulta as notas disponíveis pelo [OMDb](https://www.omdbapi.com/).

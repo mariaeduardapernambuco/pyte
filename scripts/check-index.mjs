@@ -16,3 +16,15 @@ for(const q of ['TMDB:872585','Steam:440','PG:1342']){
  const data=await check({q,mode:'code'})
  assert.ok(data.items.some(m=>m.codes.includes(q)),q)
 }
+
+for(const type of ['movie','game','book']){
+ const page=async n=>search(new URLSearchParams({mode:'browse',type,page:n}))
+ const a=await page(0),b=await page(1),last=await page(Math.ceil(stats[type]/24)-1)
+ assert.equal(a.items.length,24)
+ assert.equal(b.items.length,24)
+ assert.ok(a.more&&b.more&&last.items.length&&!last.more)
+ assert.ok(!a.items.some(m=>b.items.some(n=>m.id===n.id)))
+ assert.ok(last.items.every(m=>m.title&&m.type===type&&!m.title.includes('\uFFFD')))
+ assert.equal((await page(-1)).items.length,0)
+ console.log('Index pages',type,'ok')
+}

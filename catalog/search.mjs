@@ -130,9 +130,21 @@ async function library(q,type,mode,page){
  booksCache.set(key,{payload,until:Date.now()+3600000})
  return payload
 }
+function browse(type,page){
+ if(!['movie','game','book'].includes(type)||!Number.isSafeInteger(page)||page<0||page*size>=(stats[type]||0))return {items:[],more:false}
+ const key=type+'.offsets'
+ if(!cache.has(key))cache.set(key,readFileSync(file(key)))
+ const offsets=cache.get(key),content=table(type)
+ const start=offsets.readUInt32LE(page*4)
+ const more=(page+1)*4<offsets.length
+ const end=more?offsets.readUInt32LE((page+1)*4):content.length
+ const items=content.toString('utf8',start,end-1).split('\n').map(line=>record(type,line.split('\t'))).filter(Boolean)
+ return {items,more}
+}
 export async function search(params){
  if(params.get('stats')==='1')return stats
  const type=params.get('type')||'all',mode=params.get('mode')||'title',page=Number(params.get('page')||0)
+ if(mode==='browse')return browse(type,page)
  const q=params.get('q')?.trim()||''
  if(!['movie','game','book','comic','series','anime','manhwa','board','novel','all'].includes(type)||
     !['title','author','code'].includes(mode)||q.length>100||!normalize(q)||!Number.isSafeInteger(page)||page<0||page>=100) return {items:[],more:false}

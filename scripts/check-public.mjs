@@ -8,7 +8,7 @@ for(let i=0;i<38;i++){
    const r=await fetch(origin+'/',{signal:AbortSignal.timeout(9000),redirect:'error'})
    const html=await r.text()
    console.log('GET /',r.status,html.includes('id="pyte-data"')?'local':'anterior')
-   if(r.ok&&html.includes('data-search="v2"')){
+   if(r.ok&&html.includes('data-search="v3"')){
     const meta=await fetch(origin+'/api/search?stats=1',{signal:AbortSignal.timeout(9000)})
     if(meta.ok){
       const stats=await meta.json()
@@ -37,5 +37,9 @@ for(const [q,type] of [['Oppenheimer','movie'],['Stardew Valley','game'],['Frank
  console.log('Lookup production',type,r.status,data.items?.length,JSON.stringify(data).length)
  assert.ok(data.items.some(m=>m.type===type))
 }
+const page=await fetch(origin+'/api/search?mode=browse&type=movie&page=2')
+const batch=await page.json()
+assert.ok(batch.more&&batch.items.length===24)
+console.log('Lookup production browse',page.status,batch.items.length)
 const lib=await fetch(origin+'/api/search?source=library&type=book&q=Kindred+Octavia+Butler',{signal:AbortSignal.timeout(18000)})
 console.log('Lookup production Open Library',lib.status,(await lib.json()).items?.length)

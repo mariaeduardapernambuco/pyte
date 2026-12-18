@@ -1617,3 +1617,7 @@ html[data-offline] .entryForm .localInfo {display:block;line-height:1.4}
 .catalogExtras{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin:1.5rem 0 2rem}
 .catalogExtras button:disabled{opacity:.62;cursor:progress}
 #results .shelf:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 350px}
+
+#results{scroll-margin-top:6rem}
+#results .browseIndex{font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+#results[aria-busy=true] .browseIndex{cursor:progress;opacity:.65}
