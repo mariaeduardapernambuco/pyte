@@ -14,7 +14,7 @@ export function tally(profiles,id,own){
   for(const n of votes)counts[n-1]++
   return {counts,total:votes.length,mean:votes.length?votes.reduce((a,b)=>a+b,0)/(2*votes.length):null,reviews}
 }
-export function movieScreen({root,m,entry,viewer,local,edit,share,tip,api,poster,esc,icon}){
+export function movieScreen({root,m,waitMarkup,entry,viewer,local,edit,share,tip,api,poster,esc,icon}){
   if(!m||m.type!=='movie'){
     root.innerHTML='<div class="quiet">Filme indisponível. <button data-page="explore">Explorar</button></div>'
     return
@@ -31,7 +31,7 @@ export function movieScreen({root,m,entry,viewer,local,edit,share,tip,api,poster
       ${entry?.rating?'<b>Sua nota ★ '+number(entry.rating/2)+' / 5</b>':''}</div>
     </section>
     <div class="filmBody"><div><section class="filmSummary"><h2>Sinopse</h2><p></p><small></small></section>
-    <div class="filmBlock filmChart" aria-live="polite"><h2>Notas no Pyte</h2><small>Carregando avaliações…</small></div><div class="filmReviews"></div></div>
+    <div class="filmBlock filmChart" aria-live="polite"><h2>Notas no Pyte</h2><small>${waitMarkup}</small></div><div class="filmReviews"></div></div>
     <div><section class="filmBlock"><h2>Onde assistir <small>Brasil</small></h2><div class="filmWatch"></div></section>
     <section class="filmBlock"><h2>Outros sites</h2><div class="filmScores"></div></section></div></div>
     <details><summary>Sobre as fontes</summary><p>Disponibilidade por JustWatch. Valores datados podem mudar. A média do Pyte considera uma nota por perfil, sem a sua e sem exemplos.</p><small>This product uses the TMDB API but is not endorsed or certified by TMDB.</small></details></section>`

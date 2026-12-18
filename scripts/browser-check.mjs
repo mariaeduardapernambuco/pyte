@@ -44,7 +44,7 @@ child.once('exit',code=>finish('Chrome encerrado '+code))
 try{
  const status=await completed
  if(status!=='ok')throw Error('Interface local — '+status.slice(0,160))
- console.log('Interface local validada — catálogo, filme, cadastro, registro, saída, login e estante')
+ console.log('Interface local validada — olhos, espera, catálogo, filme, cadastro, registro, saída, login e estante')
 }finally{
  clearTimeout(timer)
  if(child.exitCode===null&&child.signalCode===null){const exited=once(child,'exit');child.kill();await exited}

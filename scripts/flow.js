@@ -21,6 +21,20 @@ try{
    input.dispatchEvent(new Event('input',{bubbles:true}))
    await wait('.grid .tile[data-item="'+id+'"]')
  }
+ const testWait=async(value,partial)=>{
+   const input=await wait('.catalogSearch input')
+   input.value=value
+   input.dispatchEvent(new Event('input',{bubbles:true}))
+   const eyes=await wait('#results '+(partial?'.note':'.loadPanel')+' .pyteWait')
+   if(eyes.textContent!=='Dando uma olhada…'||eyes.querySelectorAll('ellipse').length!==4||!eyes.closest('[role="status"]'))throw Error('Estado de espera incompleto')
+   const pupils=eyes.querySelector('.pupils')
+   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+   if(getComputedStyle(pupils).animationName!==(reduced?'none':'pyteGlance'))throw Error('Animação de busca')
+ }
+ await testWait('Dom Casmurro',true)
+ await testWait('Oppenheimer',false)
+ await wait('.tile[data-item="movie:tmdb872585"]')
+ await wait('#results .pyteWait',el=>!el)
  await search('Clarice Lispector','author','book:9786555320350')
  await search('978-85-359-0277-8','code','book:9788535902778')
  await search('Steam:620','code','game:620')

@@ -17,7 +17,7 @@ const featured=['board:266192','movie:tmdb598','series:169','anime:1535','book:9
 const front=catalog.filter(m=>starter.has(m)||featured.includes(m.id))
 const data=JSON.stringify(front).replaceAll('<','\\u003c')
 const html=read('public/index.html').replace('<html lang=', '<html data-offline data-search="v3" lang=')
- .replace('<main class="wrap" id="main"></main>',()=>'<main class="wrap" id="main"><p role="status">Abrindo o Pyte…</p></main><script type="application/json" id="pyte-data">'+data+'</script>')
+ .replace('</main>',()=>'</main><script type="application/json" id="pyte-data">'+data+'</script>')
  .replace('Estante cultural','Estante local · Dados neste navegador')
 const out='.vercel/output'
 mkdirSync(out+'/static',{recursive:true})

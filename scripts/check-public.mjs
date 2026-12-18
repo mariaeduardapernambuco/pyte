@@ -8,7 +8,7 @@ for(let i=0;i<38;i++){
    const r=await fetch(origin+'/',{signal:AbortSignal.timeout(9000),redirect:'error'})
    const html=await r.text()
    console.log('GET /',r.status,html.includes('id="pyte-data"')?'local':'anterior')
-   if(r.ok&&html.includes('data-search="v3"')){
+   if(r.ok&&html.includes('data-search="v3"')&&html.includes('Dando uma olhada…')&&html.includes('openingLook')){
     const meta=await fetch(origin+'/api/search?stats=1',{signal:AbortSignal.timeout(9000)})
     if(meta.ok){
       const stats=await meta.json()
