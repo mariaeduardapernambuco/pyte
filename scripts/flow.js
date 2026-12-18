@@ -7,7 +7,7 @@ const wait=async (s,condition=el=>el)=>{
    if(condition(el))return el
    await new Promise(r=>setTimeout(r,70))
  }
- throw Error('Não alcançou '+s+' '+(find('.formMessage')?.textContent||find('.error')?.textContent||''))
+ throw Error('Não alcançou '+s+' '+(find('.catalogSearch input')?.value||'')+' '+(find('.note')?.textContent||'')+' '+(find('.formMessage')?.textContent||find('.error')?.textContent||''))
 }
 const press=async s=>(await wait(s)).click()
 const password=crypto.randomUUID(),email='local@example.test'
@@ -43,7 +43,11 @@ try{
  form.requestSubmit()
  await wait('.member')
  await press('header [data-page="explore"]')
- await press('.quick[data-item="book:9788535902778"]')
+ await search('Oppenheimer','title','movie:tmdb872585')
+ await search('Steam:440','code','game:440')
+ await search('PG:1342','code','book:pg1342')
+ await search('TMDB:872585','code','movie:tmdb872585')
+ await press('.quick[data-item="movie:tmdb872585"]')
  const editor=await wait('#editor')
  editor.elements.status.value='done'
  editor.elements.status.dispatchEvent(new Event('change',{bubbles:true}))
@@ -57,6 +61,6 @@ try{
  login.requestSubmit()
  await wait('.member')
  await press('header [data-page="shelf"]')
- await wait('.tile[data-item="book:9788535902778"]')
+ await wait('.tile[data-item="movie:tmdb872585"]')
  await report('ok')
 }catch(err){await report(err.message)}

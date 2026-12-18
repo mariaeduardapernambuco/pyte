@@ -8,7 +8,7 @@ for(let i=0;i<38;i++){
    const r=await fetch(origin+'/',{signal:AbortSignal.timeout(9000),redirect:'error'})
    const html=await r.text()
    console.log('GET /',r.status,html.includes('id="pyte-data"')?'local':'anterior')
-   if(r.ok&&html.includes('book:9788535902778')){
+   if(r.ok&&html.includes('data-search="v2"')){
     const meta=await fetch(origin+'/api/search?stats=1',{signal:AbortSignal.timeout(9000)})
     if(meta.ok){
       const stats=await meta.json()
@@ -20,7 +20,7 @@ for(let i=0;i<38;i++){
  await pause(4500)
 }
 assert.ok(ok,'A publicação não carregou o Pyte local.')
-for(const path of ['/app.js','/domain.js','/local.js','/film.js','/app.css','/api/catalog']){
+for(const path of ['/app.js','/domain.js','/local.js','/film.js','/app.css','/episodes.json','/shelf-book.json','/api/catalog']){
  const r=await fetch(origin+path,{signal:AbortSignal.timeout(15000),redirect:'error'})
  console.log('GET',path,r.status,r.headers.get('content-type'))
  assert.equal(r.status,200)

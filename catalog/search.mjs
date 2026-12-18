@@ -95,7 +95,7 @@ const safe=x=>String(x||'').replace(/[\u0000-\u001f]/g,' ').trim().slice(0,200)
 const booksCache=new Map()
 let nextCall=0
 async function library(q,type,mode,page){
- const params=new URLSearchParams({limit:'30',page:String(page+1),lang:'pt',fields:'key,title,subtitle,author_name,first_publish_year,cover_i,language,number_of_pages_median,isbn,subject,format'})
+ const params=new URLSearchParams({limit:String(size),page:String(page+1),lang:'pt',fields:'key,title,subtitle,author_name,first_publish_year,cover_i,language,number_of_pages_median,isbn,subject,format'})
  if(mode==='code'&&/^ISBN:\d{13}$/.test(q))params.set('isbn',q.slice(5))
  else if(mode==='code'&&/^OL\d+W$/.test(q))params.set('q','key:/works/'+q)
  else if(mode==='code')return {items:[],more:false}
@@ -125,7 +125,7 @@ async function library(q,type,mode,page){
     source:'Open Library',link:'https://openlibrary.org/works/'+ol,codes,languages:(d.language||[]).slice(0,15).map(safe),
     genres:comic?['Quadrinhos']:[],formats:(d.format||[]).slice(0,4).map(safe)})
  }
- const payload={items,more:body.numFound>(page+1)*30}
+ const payload={items,more:body.numFound>(page+1)*size}
  if(booksCache.size>=50)booksCache.delete(booksCache.keys().next().value)
  booksCache.set(key,{payload,until:Date.now()+3600000})
  return payload

@@ -1,4 +1,6 @@
 // Serve only the generated bundle on the disposable Linux runner.
+import {search} from '../.vercel/output/functions/api/search.func/search.mjs'
+import {readdirSync} from 'node:fs'
 import {createServer} from 'node:http'
 import {spawn} from 'node:child_process'
 import {readFileSync,mkdtempSync,rmSync} from 'node:fs'
@@ -9,12 +11,19 @@ const read=file=>readFileSync(file,'utf8')
 const sandbox=mkdtempSync(join(tmpdir(),'pyte-e2e-'))
 const root='.vercel/output/'
 const headers=JSON.parse(read(root+'config.json')).routes[0].headers
-const files=new Map(['index.html','app.js','theme.js','app.css','film.js','domain.js','local.js'].map(name=>['/'+name,read(root+'static/'+name)]))
+const files=new Map(['index.html','app.js','theme.js','app.css','film.js','domain.js','local.js',...readdirSync(root+'static').filter(n=>n.endsWith('.json'))].map(name=>['/'+name,read(root+'static/'+name)]))
 files.set('/flow.js',read('scripts/flow.js'))
 files.set('/',files.get('/index.html').replace('</body>','<script type="module" src="/flow.js"></script></body>'))
 let finish
 const completed=new Promise(resolve=>{finish=resolve})
-const srv=createServer((req,res)=>{
+const srv=createServer(async(req,res)=>{
+ if(req.url.startsWith('/api/search?')){
+   const params=new URL(req.url,'http://localhost').searchParams
+   const result=params.get('source')==='library'?{items:[],more:false}:await search(params)
+   res.writeHead(200,{'Content-Type':'application/json'})
+   res.end(JSON.stringify(result))
+   return
+ }
  if(req.method==='POST'&&req.url==='/result'){
    let report=''
    req.on('data',c=>report+=c)
@@ -23,7 +32,7 @@ const srv=createServer((req,res)=>{
  }
  const name=req.url,body=files.get(name)
  if(!body){res.writeHead(404);res.end();return}
- const type=name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html'
+ const type=name.endsWith('.json')?'application/json':name.endsWith('.js')?'text/javascript':name.endsWith('.css')?'text/css':'text/html'
  res.writeHead(200,{...headers,'Content-Type':type+'; charset=utf-8'})
  res.end(body)
 })

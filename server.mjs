@@ -33,7 +33,7 @@ if(process.argv.includes('--init')){
 }
 const hosts=[...new Set([...catalog.values()].map(m=>new URL(m.cover).origin))].join(' ')
 const headers=securityHeaders(origin,hosts)
-const files=new Map(Object.entries({'index.html':'text/html','app.css':'text/css','app.js':'text/javascript','film.js':'text/javascript','theme.js':'text/javascript'}).map(([path,type])=>['/'+path,{type,body:file('public/'+path)}]))
+const files=new Map(Object.entries({'index.html':'text/html','app.css':'text/css','app.js':'text/javascript','film.js':'text/javascript','theme.js':'text/javascript','episodes.json':'application/json'}).map(([path,type])=>['/'+path,{type,body:file('public/'+path)}]))
 const limit=limiter()
 const cookieName=site.protocol==='https:'?'__Host-pyte':'pyte'
 const cookie=(value,age)=>cookieName+'='+value+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+age+(site.protocol==='https:'?'; Secure':'')

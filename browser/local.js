@@ -104,9 +104,9 @@ function change(s,path,method,d,catalog){
  }else throw Error('Este recurso requer o servidor da comunidade.')
  cleanState(s)
 }
-export function localAPI(media){
+export function localAPI(media,find){
  let session=null,queue=Promise.resolve()
- const catalog=new Map(media.map(m=>[m.id,m]))
+ const catalog={get:id=>find?.(id)||media.find(m=>m.id===id)}
  async function request(path,method,d={}){
    if(path==='me'){
      if(!session)return {user:null,entries:[],events:[]}

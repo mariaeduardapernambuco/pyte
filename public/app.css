@@ -1613,3 +1613,7 @@ html{scroll-behavior:auto}
 html[data-offline] .entryForm .localInfo {display:block;line-height:1.4}
 
 .loadMore{display:flex;margin:1.5rem auto 2.25rem;justify-content:center;min-height:44px}
+
+.catalogExtras{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin:1.5rem 0 2rem}
+.catalogExtras button:disabled{opacity:.62;cursor:progress}
+#results .shelf:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 350px}

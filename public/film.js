@@ -64,7 +64,7 @@ export function movieScreen({root,m,entry,viewer,local,edit,share,tip,api,poster
     q('.filmScores').innerHTML=scores.join('')||[d.imdb?external('https://www.imdb.com/title/'+d.imdb+'/','Ver nota no IMDb'):'',d.tmdb?external('https://www.themoviedb.org/movie/'+d.tmdb,'Ver nota no TMDB'):''].join('')||'<small>Sem notas confirmadas.</small>'
   }
   populate(m.film)
-  if(m.film)api('movie/'+encodeURIComponent(m.id)).then(d=>{if(node.isConnected)populate(d)}).catch(()=>{})
+  if(m.film&&!local)api('movie/'+encodeURIComponent(m.id)).then(d=>{if(node.isConnected)populate(d)}).catch(()=>{})
   if(local){
     q('.filmChart').innerHTML='<h2>Notas no Pyte</h2><small>O gráfico de outras pessoas fica disponível com a comunidade online.</small>'
     return
